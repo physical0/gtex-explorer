@@ -52,11 +52,12 @@ Tidak ada PCA dan tidak ada seleksi fitur ulang saat inferensi.
 
 ## Putaran boosting saat inferensi
 
-Halaman Prediksi menyediakan pilihan 100, 200, atau 300 putaran awal dari model
-tersimpan. Nilai default 300 memakai model penuh dan mempertahankan prediksi
-sebelumnya. Pilihan ini diterapkan melalui `iteration_range=(0, boosting_rounds)`
-pada probabilitas dan kontribusi lokal gen, tanpa mengubah bobot model atau
-melakukan pelatihan ulang. Putaran di luar rentang model ditolak.
+Halaman Prediksi menyediakan kolom angka untuk memasukkan jumlah putaran awal
+model tersimpan dari 1 sampai total putaran model (misalnya 1–300). Nilai
+default 300 memakai model penuh dan mempertahankan prediksi sebelumnya. Pilihan
+ini diterapkan melalui `iteration_range=(0, boosting_rounds)` pada probabilitas
+dan kontribusi lokal gen, tanpa mengubah bobot model atau melakukan pelatihan
+ulang. Putaran di luar rentang model ditolak.
 
 Perubahan pilihan menghapus hasil dan unduhan lama, tetapi mempertahankan audit
 input. Kolom `boosting_rounds` pada CSV mencatat jumlah putaran yang menghasilkan

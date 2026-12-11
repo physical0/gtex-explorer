@@ -57,12 +57,23 @@ def test_new_training_run_stays_selected_and_cancel_targets_that_run(tmp_path, m
     assert app.selectbox(key='training_run').value == older
 
 
-def test_invalid_restored_round_count_cannot_break_prediction_page(tmp_path, monkeypatch):
+@pytest.mark.parametrize('invalid_rounds', [999, 0, -5, True, '100', None])
+def test_invalid_restored_round_count_cannot_break_prediction_page(tmp_path, monkeypatch, invalid_rounds):
     monkeypatch.setenv('GTEX_DESKTOP_STATE_DIR', str(tmp_path))
-    app = AppTest.from_string("\nimport streamlit as st\nfrom gtex_explorer.inference.model_bundle import load_model_bundle\nfrom gtex_explorer.ui.pages.prediction import _render_prediction_panel\nst.session_state['prediction_boosting_rounds'] = 999\npre, model = load_model_bundle()\n_render_prediction_panel(pre, model)\n", default_timeout=60).run()
+    app = AppTest.from_string(
+        f"\nimport streamlit as st\nfrom gtex_explorer.inference.model_bundle import load_model_bundle\n"
+        f"from gtex_explorer.ui.pages.prediction import _render_prediction_panel\n"
+        f"st.session_state['prediction_boosting_rounds'] = {invalid_rounds!r}\n"
+        f"pre, model = load_model_bundle()\n_render_prediction_panel(pre, model)\n",
+        default_timeout=60,
+    ).run()
     assert not app.exception
-    assert app.selectbox(key='prediction_boosting_rounds').value == 300
-    assert app.selectbox(key='prediction_boosting_rounds').proto.HasField('default')
+    control = app.number_input(key='prediction_boosting_rounds')
+    assert control.value == 300
+    assert control.min == 1
+    assert control.max == 300
+    assert control.proto.HasField('default')
+    assert control.proto.default == 300
     assert any('300 dari 300' in c.value for c in app.caption)
 
 

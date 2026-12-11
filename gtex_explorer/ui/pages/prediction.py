@@ -37,6 +37,15 @@ ANALYSIS_STATE_KEYS = (
 # --- Model selection and session state ---
 
 
+def _valid_boosting_rounds(value, total_rounds: int) -> bool:
+    """Return whether a session value is a valid boosting round count for this model."""
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, int)
+        and 1 <= value <= total_rounds
+    )
+
+
 def clear_model_analysis_state(state) -> None:
     """Forget the audit and prediction that belong to the previous model."""
     for key in ANALYSIS_STATE_KEYS:
@@ -676,19 +685,28 @@ def _render_prediction_panel(preprocessor: dict | None, classifier) -> None:
 
     # Run controls.
     total_rounds = int(classifier.get_booster().num_boosted_rounds())
-    choices = sorted({rounds for rounds in [100, 200, total_rounds] if rounds <= total_rounds})
-    if st.session_state.get("prediction_boosting_rounds") not in choices:
+    if "prediction_boosting_rounds" in st.session_state and not _valid_boosting_rounds(
+        st.session_state["prediction_boosting_rounds"], total_rounds
+    ):
         st.session_state.prediction_boosting_rounds = total_rounds
     with st.container(horizontal=True, vertical_alignment="bottom", gap="medium", key="prediction_controls"):
-        boosting_rounds = st.selectbox(
+        boosting_rounds = st.number_input(
             "Jumlah putaran boosting",
-            choices,
-            index=0,
+            min_value=1,
+            max_value=total_rounds,
+            value=total_rounds,
+            step=1,
+            format="%d",
+            placeholder=f"1–{total_rounds}",
             key="prediction_boosting_rounds",
             width=210,
             on_change=_clear_prediction_results,
-            help="Gunakan putaran awal dari model tersimpan tanpa pelatihan ulang. Pilihan penuh memakai seluruh putaran model.",
+            help=(
+                f"Ketik jumlah putaran awal model tersimpan (1–{count(total_rounds)}) tanpa pelatihan ulang. "
+                "Nilai penuh memakai seluruh putaran model."
+            ),
         )
+        boosting_rounds = int(total_rounds if boosting_rounds is None else boosting_rounds)
         # Widget state can reset after navigation, even without an on_change event.
         cached = st.session_state.get("predictions")
         if cached is not None and (

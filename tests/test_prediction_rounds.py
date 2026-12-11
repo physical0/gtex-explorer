@@ -31,7 +31,7 @@ def prediction_inputs():
     return preprocessor, classifier, aligned, values
 
 
-@pytest.mark.parametrize("rounds", [100, 200, 300])
+@pytest.mark.parametrize("rounds", [1, 75, 100, 200, 300])
 def test_round_range_matches_native_probabilities_and_contributions(prediction_inputs, rounds):
     preprocessor, classifier, aligned, values = prediction_inputs
     expected = classifier.get_booster().predict(
@@ -89,10 +89,13 @@ def test_invalid_rounds_are_rejected_before_inference(prediction_inputs, rounds,
 
 def test_round_selector_defaults_to_full_model_without_bypassing_input_audit():
     app = load_app()
-    control = app.selectbox(key="prediction_boosting_rounds")
+    control = app.number_input(key="prediction_boosting_rounds")
     assert control.value == 300
-    assert control.options == ["100", "200", "300"]
-    control.set_value(100).run()
+    assert control.min == 1
+    assert control.max == 300
+    assert control.step == 1
+    control.set_value(75).run()
+    assert app.number_input(key="prediction_boosting_rounds").value == 75
     assert app.button(key="run_prediction_disabled").disabled
     assert "predictions" not in app.session_state
 
@@ -104,8 +107,8 @@ def test_changing_rounds_invalidates_results_and_updates_explanation_and_csv(pre
     app.button(key="run_prediction").click().run()
     assert app.session_state["predictions"].boosting_rounds.eq(300).all()
     full_probabilities = app.session_state["probabilities"].copy()
-    for rounds in [100, 200, 300]:
-        app.selectbox(key="prediction_boosting_rounds").set_value(rounds).run()
+    for rounds in [1, 137, 200, 300]:
+        app.number_input(key="prediction_boosting_rounds").set_value(rounds).run()
         assert not app.exception
         assert "predictions" not in app.session_state
         assert "probabilities" not in app.session_state
@@ -142,14 +145,36 @@ def test_changing_rounds_invalidates_results_and_updates_explanation_and_csv(pre
 def test_returning_to_prediction_cannot_mix_cached_results_with_another_round_count():
     app = load_app()
     app.button(key="load_local_demo").click().run()
-    app.selectbox(key="prediction_boosting_rounds").set_value(100).run()
+    app.number_input(key="prediction_boosting_rounds").set_value(137).run()
     app.button(key="run_prediction").click().run()
     app.button(key="nav_Ringkasan").click().run()
     app.button(key="nav_Prediksi Jaringan").click().run()
     assert not app.exception
     if "predictions" in app.session_state:
         assert app.session_state["predictions"].boosting_rounds.eq(
-            app.selectbox(key="prediction_boosting_rounds").value
+            app.number_input(key="prediction_boosting_rounds").value
         ).all()
     else:
         assert not app.get("download_button")
+
+
+def test_clearing_round_input_falls_back_to_full_model_and_clears_stale_results():
+    app = load_app()
+    app.button(key="load_local_demo").click().run()
+    app.number_input(key="prediction_boosting_rounds").set_value(125).run()
+    app.button(key="run_prediction").click().run()
+    assert app.session_state["predictions"].boosting_rounds.eq(125).all()
+    app.number_input(key="prediction_boosting_rounds").set_value(None).run()
+    assert not app.exception
+    assert app.number_input(key="prediction_boosting_rounds").value == 300
+    assert "predictions" not in app.session_state
+    assert any("300 dari 300" in item.value for item in app.caption)
+
+
+def test_switching_model_resets_typed_rounds_to_new_model_total():
+    app = load_app()
+    app.number_input(key="prediction_boosting_rounds").set_value(75).run()
+    assert app.number_input(key="prediction_boosting_rounds").value == 75
+    app.selectbox(key="prediction_model").set_value("original_baseline_5000").run()
+    assert not app.exception
+    assert app.number_input(key="prediction_boosting_rounds").value == 300

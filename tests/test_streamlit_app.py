@@ -36,7 +36,7 @@ def test_prediction_opens_after_entry_and_reference_navigation() -> None:
 
 def test_prediction_page_audits_demo_before_running_model() -> None:
     app = load_app()
-    assert app.selectbox(key="prediction_boosting_rounds").value == 300
+    assert app.number_input(key="prediction_boosting_rounds").value == 300
     assert "predictions" not in app.session_state
 
     app.button(key="load_local_demo").click().run()
