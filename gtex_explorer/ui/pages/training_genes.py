@@ -8,7 +8,7 @@ import streamlit as st
 from gtex_explorer.display import SCORE_LABELS, count, percent, plain
 from gtex_explorer.platform.cloud.media import download_button
 from gtex_explorer.training.panels import load_run_panel
-from gtex_explorer.training.run_labels import NOTEBOOK_DATA, method_description, run_name
+from gtex_explorer.training.run_labels import dataset_source_label, method_description, run_name
 from gtex_explorer.ui.components.training_runs import choose_run, show_diagnostics
 
 
@@ -58,7 +58,7 @@ def render_training_gene_page(state_root):
         dataset = saved.get("dataset", {})
         if dataset:
             st.caption(
-                dataset.get("source", {}).get("expression_file", NOTEBOOK_DATA)
+                dataset_source_label(dataset.get("source"))
                 + f" - dataset lengkap: {dataset['sample_count']} sampel"
             )
         training_count = info.get("training_samples", dataset.get("sample_count") if scope == "final" else None)

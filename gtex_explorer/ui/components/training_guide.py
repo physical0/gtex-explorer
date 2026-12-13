@@ -24,7 +24,7 @@ USAGE = [
     (
         "Data training",
         "Unggah matriks TPM dan metadata, tetapkan kolom sampel, donor, dan jaringan, lalu periksa data; "
-        "atau gunakan data eksperimen notebook.",
+        "atau gunakan data eksperimen.",
     ),
     ("Konfigurasi", "Atur pembagian data, pra-pemrosesan, seleksi fitur, evaluasi, dan hiperparameter XGBoost."),
     (

@@ -26,8 +26,9 @@ from gtex_explorer.training.jobs import (
     unpause_job,
 )
 from gtex_explorer.training.run_labels import (
-    NOTEBOOK_DATA,
     RUN_NAME_LIMIT,
+    dataset_metadata_label,
+    dataset_source_label,
     evaluation_label,
     method_description,
     preprocessing_label,
@@ -72,7 +73,7 @@ def _run_details(data_root: Path, state_root: Path, polling: bool = False):
         if dataset:
             source = dataset["source"]
             context.append(
-                f"{source.get('expression_file', NOTEBOOK_DATA)} - {dataset['sample_count']} sampel - "
+                f"{dataset_source_label(source)} - {dataset['sample_count']} sampel - "
                 f"{dataset['donor_count']} donor - {dataset['class_count']} jaringan"
             )
         if context:
@@ -298,8 +299,8 @@ def _show_saved_parameters(saved):
         if dataset:
             source = dataset.get("source", {})
             st.caption(
-                f"Data: {source.get('expression_file', NOTEBOOK_DATA)} - "
-                f"metadata: {source.get('metadata_file', 'metadata eksperimen notebook')}"
+                f"Data: {dataset_source_label(source)} - "
+                f"metadata: {dataset_metadata_label(source)}"
             )
         show_settings(saved["config"], dataset.get("candidate_count"), compact=True)
         if saved.get("data_fingerprint"):
@@ -512,7 +513,7 @@ def _gallery_results(state_root, polling: bool = False):
                     "saved": saved,
                     "name": run_name(path.parent),
                     "method": method_description(saved["config"]),
-                    "filename": saved.get("dataset", {}).get("source", {}).get("expression_file", NOTEBOOK_DATA),
+                    "filename": dataset_source_label(saved.get("dataset", {}).get("source")),
                     "date": time.strftime("%d/%m/%Y %H:%M", time.localtime(run_created(path.parent))),
                 }
             )
@@ -595,7 +596,7 @@ def render_training_results_page(data_root: Path, state_root: Path):
     st.markdown(page_style("training_results"), unsafe_allow_html=True)
     with st.container(key="training_results"):
         st.title("Hasil pelatihan")
-        st.caption("Hasil model yang dilatih pengguna, terpisah dari eksperimen notebook.")
+        st.caption("Hasil model yang dilatih pengguna, terpisah dari eksperimen acuan.")
         if "training_results_view" not in st.session_state:
             st.session_state.training_results_view = "Gallery model" if list_gallery(state_root) else "Status proses"
         gallery, process = st.tabs(["Gallery model", "Status proses"], key="training_results_view", on_change="rerun")

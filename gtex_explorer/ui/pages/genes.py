@@ -49,7 +49,7 @@ def render_gene_page(tables: dict) -> None:
         rankings = tables.get("cv_gene_rankings", pd.DataFrame())
         if rankings.empty:
             st.warning(
-                "Panel CV belum diekspor. Jalankan export_cv_gene_panels.py dari checkpoint notebook yang sudah selesai."
+                "Panel CV belum diekspor. Jalankan export_cv_gene_panels.py dari checkpoint eksperimen yang sudah selesai."
             )
             return
         fits = tables["cv_folds"]
@@ -122,13 +122,13 @@ def render_gene_page(tables: dict) -> None:
                 )
                 st.warning(
                     interpretation
-                    + f"{zero_label} dari {count_label} gen dalam top-k memiliki skor nol menurut batas numerik notebook. "
+                    + f"{zero_label} dari {count_label} gen dalam top-k memiliki skor nol menurut batas numerik eksperimen. "
                     "Gen tersebut tetap masuk matriks fit untuk memenuhi jumlah top-k, "
-                    "tetapi tidak dihitung sebagai gen berskor nonzero oleh selektor. Urutan skor seri mengikuti aturan notebook."
+                    "tetapi tidak dihitung sebagai gen berskor nonzero oleh selektor. Urutan skor seri mengikuti aturan eksperimen."
                 )
             if not bool(fit["eligible_for_primary_comparison"]):
                 st.caption(
-                    "Konfigurasi ini tersimpan untuk pemeriksaan, tetapi tidak memenuhi syarat perbandingan utama pada notebook."
+                    "Konfigurasi ini tersimpan untuk pemeriksaan, tetapi tidak memenuhi syarat perbandingan utama pada eksperimen."
                 )
 
     # Tabs for the gene list, the diagnostics, and stability across folds.

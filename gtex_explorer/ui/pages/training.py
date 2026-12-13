@@ -188,6 +188,8 @@ def _samples_and_metadata_step(data_root: Path) -> TrainingSamples:
     audit = st.session_state.get("training_upload_audit")
     data = None
     dataset = None
+    if st.session_state.get("training_source") == "Data eksperimen notebook":
+        st.session_state["training_source"] = NOTEBOOK_DATA
     source = st.radio(
         "Sumber data", ["Data pengguna", NOTEBOOK_DATA], horizontal=True, key="training_source"
     )
@@ -724,7 +726,7 @@ def _show_split_sizes(samples: TrainingSamples, config, values, evaluation_note,
             if data is not None:
                 evaluation_note.caption(
                     "Kedua bagian ini berasal dari subset development eksperimen. "
-                    "Data holdout eksperimen notebook tetap tidak dipakai."
+                    "Data holdout eksperimen tetap tidak dipakai."
                 )
         if config.evaluate_cv:
             folds = make_cv_assignments(preview, config.cv_folds, split.train_indices if split else None)

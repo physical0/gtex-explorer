@@ -43,7 +43,7 @@ def test_filtering_selects_real_results_and_clear_restores_the_list(gallery_app)
     assert app.session_state.training_gallery_run == second
     assert any('Tanpa CV' in text.value for text in app.caption)
     assert not any('Macro-F1' in str(frame.value) for frame in app.dataframe)
-    app.text_input(key='training_gallery_search').set_value('notebook').run()
+    app.text_input(key='training_gallery_search').set_value('eksperimen').run()
     assert {button.key for button in app.button} >= {f'gallery_select_{first}', f'gallery_select_{second}'}
     app.text_input(key='training_gallery_search').set_value('').run()
     app.button(key=f'gallery_select_{first}').click().run()

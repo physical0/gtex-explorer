@@ -48,7 +48,7 @@ def test_explicit_steps_keep_data_and_configuration_on_back_and_next(tmp_path, m
 
 def test_review_explains_blocking_configuration_beside_training_action(tmp_path, monkeypatch):
     app = setup_app(tmp_path, monkeypatch)
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     app.number_input(key='training_top_k').set_value(None).run()
     assert app.button(key='training_start').disabled
     # The message names the field to fix by its label on the form.

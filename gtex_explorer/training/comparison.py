@@ -20,6 +20,7 @@ from gtex_explorer.training.run_labels import (
     NOTEBOOK_DATA,
     XGBOOST_LABELS,
     data_settings,
+    dataset_source_label,
     method_description,
     model_settings,
     parameter_settings,
@@ -88,7 +89,7 @@ def gallery_models(state_root, *, issues=None):
                 "dataset": dataset,
                 # Same samples, labels and values; the Gen kandidat count may differ (see candidate_note).
                 "fingerprint": _samples_identity(saved),
-                "filename": dataset.get("source", {}).get("expression_file", NOTEBOOK_DATA),
+                "filename": dataset_source_label(dataset.get("source")),
                 "method": method_description(saved["config"]),
                 "created": run_created(root),
                 # Receipts written before holdout support have no holdout key.
@@ -157,7 +158,7 @@ def _models_named(letters, total):
 
 def source_name(filename):
     """The dataset as a note names it."""
-    return "data eksperimen notebook" if filename == NOTEBOOK_DATA else filename
+    return "data eksperimen" if filename == NOTEBOOK_DATA else filename
 
 
 def shared_data_note(models, basis, letters=LETTERS):

@@ -15,9 +15,25 @@ def test_user_models_are_named_like_their_training_run():
 
 def test_bundled_models_are_marked_as_the_notebook_experiment():
     config = {'selector': 'baseline', 'top_k': 5000}
+    assert 'notebook' not in EXPERIMENT_PREFIX.casefold()
     assert _display_name(manifest('original_baseline_5000', config)) == (
         EXPERIMENT_PREFIX + 'Baseline - tanpa seleksi fitur - 5.000 gen'
     )
+
+
+def test_dataset_labels_omit_notebook_and_normalize_legacy_runs():
+    from gtex_explorer.training.run_labels import (
+        NOTEBOOK_DATA,
+        dataset_metadata_label,
+        dataset_source_label,
+    )
+    assert NOTEBOOK_DATA == 'Data eksperimen'
+    assert dataset_source_label({'expression_file': 'Data eksperimen notebook'}) == 'Data eksperimen'
+    assert dataset_source_label({}) == 'Data eksperimen'
+    assert dataset_source_label({'expression_file': 'custom.csv'}) == 'custom.csv'
+    assert dataset_metadata_label({'metadata_file': 'metadata eksperimen notebook'}) == 'metadata eksperimen'
+    assert dataset_metadata_label({}) == 'metadata eksperimen'
+    assert dataset_metadata_label({'metadata_file': 'meta.csv'}) == 'meta.csv'
 
 
 def test_a_model_without_a_readable_config_keeps_its_saved_name():

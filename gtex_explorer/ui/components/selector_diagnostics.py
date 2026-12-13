@@ -39,7 +39,7 @@ def render_selector_metrics(tables: dict, selector: str, genes: pd.DataFrame, fi
             f"Data development: {format_count(int(row.training_samples))} sampel - {format_count(int(row.training_donors))} donor."
         )
     elif not diagnostics:
-        st.info("Diagnostik tambahan belum tersedia. Ekspor hasil notebook dengan export_selector_diagnostics.py.")
+        st.info("Diagnostik tambahan belum tersedia. Ekspor tabel diagnostik dengan export_selector_diagnostics.py.")
         return
     else:
         candidates = int(tables["run_summary"]["variance_prefilter_genes"])
@@ -69,7 +69,7 @@ def render_selector_metrics(tables: dict, selector: str, genes: pd.DataFrame, fi
             columns[2].metric(
                 "Rasio variansi ≥ 4",
                 _percent(row.fraction_variance_ratio_ge_4),
-                help="Persentase gen top-k yang melewati flag deskriptif notebook; variansi nol dicatat terpisah.",
+                help="Persentase gen top-k yang melewati flag deskriptif eksperimen; variansi nol dicatat terpisah.",
             )
             columns[3].metric(
                 "Spearman ANOVA–Welch",
@@ -262,7 +262,7 @@ def render_diagnostic_details(tables: dict, selector: str, filtered: pd.DataFram
             )
             ties_label = format_count(fit.tied_at_cutoff_count)
             st.caption(
-                f"Skor seri pada cutoff (seluruh kandidat): {ties_label}. Urutan seri mengikuti notebook; koefisien L1 bukan importance internal XGBoost."
+                f"Skor seri pada cutoff (seluruh kandidat): {ties_label}. Urutan seri mengikuti aturan eksperimen; koefisien L1 bukan importance internal XGBoost."
             )
             comparisons = (
                 diagnostics["l1_fits"]

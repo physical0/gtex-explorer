@@ -80,7 +80,7 @@ def test_form_offers_both_choices_and_the_review_shows_them(tmp_path, monkeypatc
     monkeypatch.setenv('GTEX_DESKTOP_STATE_DIR', str(tmp_path))
     app = enter_application(AppTest.from_file(str(APP), default_timeout=60).run())
     app.button(key='nav_Pelatihan Model').click().run()
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     app.button(key='training_to_configuration').click().run()
     assert app.selectbox(key='training_missing').value == 'median'
     assert app.checkbox(key='training_technical_filter').value is True

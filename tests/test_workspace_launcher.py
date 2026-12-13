@@ -33,7 +33,7 @@ def test_selecting_requires_open_and_switching_clears_previous_uploads(tmp_path,
     app = open_selected(launch(tmp_path, monkeypatch))
     assert app.title[0].value == 'Latih model'
     before = {upload.key for upload in app.file_uploader}
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     app.session_state.training_upload_audit = 'clear only after open'
     app.button(key='workspace_change').click().run()
     app.button(key='workspace_select_' + other['id']).click().run()

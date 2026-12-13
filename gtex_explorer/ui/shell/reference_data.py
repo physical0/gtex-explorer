@@ -31,5 +31,5 @@ def load_tables_or_stop() -> dict:
         return reference_tables(file_version(DATA_DIR))
     except (ValueError, FileNotFoundError) as data_error:
         st.error(f"Ekspor Part A tidak konsisten atau belum tersedia: {data_error}")
-        st.info("Sinkronkan tabel dari results/notebook_run_500_1000_2000_l1_grid/part_a_only ke folder data aplikasi.")
+        st.info("Sinkronkan tabel referensi eksperimen ke folder data aplikasi.")
         st.stop()

@@ -16,7 +16,7 @@ def test_training_controls_are_method_specific_and_cv_is_optional(tmp_path, monk
     assert app.button(key='training_start').disabled
     assert any(item.key == 'nav_Hasil Pelatihan' for item in app.button)
     assert any(item.key == 'nav_Panel Gen Pelatihan' for item in app.button)
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     assert not app.exception
     assert app.checkbox(key='training_cv').value is False
     assert app.slider(key='training_folds').disabled and app.slider(key='training_folds').value == 5
@@ -29,7 +29,7 @@ def test_training_controls_are_method_specific_and_cv_is_optional(tmp_path, monk
     assert not any(item.key == 'training_l1_c' for item in app.number_input)
     assert app.slider(key='training_holdout').value == 20 and not app.slider(key='training_holdout').disabled
     captions = lambda: ' '.join(item.value for item in app.caption)
-    assert 'Data development:' in captions() and 'Data holdout eksperimen notebook tetap tidak dipakai' in captions()
+    assert 'Data development:' in captions() and 'Data holdout eksperimen tetap tidak dipakai' in captions()
     app.slider(key='training_holdout').set_value(0).run()
     assert not app.exception
     assert 'Dengan 0%' in captions() and 'Data development:' not in captions()
@@ -105,7 +105,7 @@ def test_default_gene_count_follows_the_data_until_the_user_types_one(tmp_path, 
     method().set_value('l1').run()
     assert top_k() == 3
     # Larger data: the default refits instead of keeping the small number.
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     assert not app.exception and top_k() == 1000
     method().set_value('baseline').run()
     assert top_k() == 5000
@@ -117,7 +117,7 @@ def test_default_gene_count_follows_the_data_until_the_user_types_one(tmp_path, 
     assert top_k() == 250
     app.radio(key='training_source').set_value('Data pengguna').run()
     assert top_k() == 3
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     assert top_k() == 3
 
 
@@ -134,9 +134,9 @@ def test_missing_notebook_data_after_an_older_upload_shows_only_the_message(tmp_
     app = enter_application(app)
     app.session_state.training_upload_audit = audit_uploads(expression, 'own.csv', metadata, 'labels.csv')
     app.button(key='nav_Pelatihan Model').click().run()
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     assert not app.exception
-    assert any('Data eksperimen notebook tidak tersedia' in item.value for item in app.error)
+    assert any('Data eksperimen tidak tersedia' in item.value for item in app.error)
     assert app.button(key='training_start').disabled
 
 
@@ -270,7 +270,7 @@ def test_steps_follow_the_pipeline_and_the_review_uses_the_form_labels(tmp_path,
     monkeypatch.setenv('GTEX_DESKTOP_STATE_DIR', str(tmp_path))
     app = enter_application(AppTest.from_file(str(APP), default_timeout=60).run())
     app.button(key='nav_Pelatihan Model').click().run()
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     app.button(key='training_to_configuration').click().run()
     configuration = list(app.tabs[1])
     position = lambda match: next(i for i, item in enumerate(configuration) if match(item))
@@ -285,7 +285,7 @@ def test_steps_follow_the_pipeline_and_the_review_uses_the_form_labels(tmp_path,
     assert candidates < heading('Seleksi fitur') < method
     assert method < position(lambda item: getattr(item, 'key', None) == 'training_l1_c') < heading('Evaluasi tambahan')
     # The notebook data is named once in the data summary.
-    assert not any(item.value.startswith('Data eksperimen notebook') for item in app.tabs[1].caption)
+    assert not any(item.value.startswith('Data eksperimen') for item in app.tabs[1].caption)
 
     app.button(key='training_to_review').click().run()
     assert not app.exception
@@ -318,7 +318,7 @@ def test_process_guide_explains_every_setting_on_the_form(tmp_path, monkeypatch)
     monkeypatch.setenv('GTEX_DESKTOP_STATE_DIR', str(tmp_path))
     app = enter_application(AppTest.from_file(str(APP), default_timeout=60).run())
     app.button(key='nav_Pelatihan Model').click().run()
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     guide = html.unescape(next(item.value for item in app.markdown if 'class="training-guide"' in item.value))
     # Streamlit's test harness lists an expander with an icon among its status elements.
     section = next(item for item in app.status if item.label == 'Cara kerja pelatihan')

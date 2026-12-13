@@ -325,7 +325,7 @@ def start_job(config: TrainingConfig, data_root: Path, state_root: Path, *, name
             "class_count": len(data.classes),
             "input_gene_count": len(data.raw_gene_names),
             "candidate_count": data.manifest["candidate_count"],
-            "source": data.manifest.get("source", {"kind": "notebook", "expression_file": "Data eksperimen notebook"}),
+            "source": data.manifest.get("source", {"kind": "experiment", "expression_file": "Data eksperimen"}),
         }
         portable = {}
         if remote_client():

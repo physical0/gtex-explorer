@@ -197,7 +197,7 @@ def render_method_comparison(tables: dict) -> None:
             },
         )
         st.caption(
-            "Peringkat memakai Macro-F1. Konfigurasi terpilih tetap mengikuti notebook dan harus memenuhi syarat "
+            "Peringkat memakai Macro-F1. Konfigurasi terpilih mengikuti hasil eksperimen utama dan harus memenuhi syarat "
             "seleksi. Baseline bukan kandidat selector."
         )
         st.caption(

@@ -9,7 +9,27 @@ from pathlib import Path
 
 from gtex_explorer.display import METHODS, RUN_STATUS, count, decimal, method_name
 
-NOTEBOOK_DATA = "Data eksperimen notebook"
+EXPERIMENT_DATA = "Data eksperimen"
+NOTEBOOK_DATA = EXPERIMENT_DATA
+EXPERIMENT_METADATA = "metadata eksperimen"
+_LEGACY_EXPERIMENT_DATA = "Data eksperimen notebook"
+_LEGACY_EXPERIMENT_METADATA = "metadata eksperimen notebook"
+
+
+def dataset_source_label(source: dict | None) -> str:
+    """Return the user-facing dataset label, normalizing older saved runs."""
+    name = (source or {}).get("expression_file")
+    if not name or name == _LEGACY_EXPERIMENT_DATA:
+        return EXPERIMENT_DATA
+    return name
+
+
+def dataset_metadata_label(source: dict | None) -> str:
+    """Return the user-facing metadata label, normalizing older saved runs."""
+    name = (source or {}).get("metadata_file")
+    if not name or name == _LEGACY_EXPERIMENT_METADATA:
+        return EXPERIMENT_METADATA
+    return name
 XGBOOST_LABELS = {
     "n_estimators": "Putaran boosting",
     "learning_rate": "Learning rate",
@@ -164,7 +184,7 @@ def run_label(path, status=None):
     try:
         saved = json.loads((path / "config.json").read_text(encoding="utf-8"))
         dataset = saved.get("dataset", {})
-        filename = dataset.get("source", {}).get("expression_file", NOTEBOOK_DATA)
+        filename = dataset_source_label(dataset.get("source"))
         stamp = time.strftime("%d/%m %H:%M", time.localtime(run_created(path)))
         label = f"{stamp} - {method_description(saved['config'])} - {filename} - {path.name[-6:]}"
     except (OSError, ValueError, KeyError):

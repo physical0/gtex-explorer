@@ -80,7 +80,7 @@ def _display_name(manifest: dict) -> str:
     return EXPERIMENT_PREFIX + name if manifest["model_id"].startswith("original_") else name
 
 
-EXPERIMENT_PREFIX = "Eksperimen notebook - "
+EXPERIMENT_PREFIX = "Eksperimen - "
 
 
 def load_saved_model(entry: ModelEntry) -> tuple[dict, XGBClassifier]:

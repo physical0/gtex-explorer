@@ -64,7 +64,7 @@ def test_switch_clears_analysis_forms_and_uses_new_uploader_identity(tmp_path):
     a = create_workspace(tmp_path, 'A', include_bundled_models=True)
     b = create_workspace(tmp_path, 'B', include_bundled_models=False)
     state = {'page':'Prediksi Jaringan', 'active_workspace_id':a['id'],
-             'training_upload_audit':object(), 'training_source':'Data eksperimen notebook',
+             'training_upload_audit':object(), 'training_source':'Data eksperimen',
              'training_selector':'baseline', 'prediction_model':'model_from_a',
              'input_audit':object(), 'probabilities':object(), 'active_model_id':'model_from_a'}
     before = upload_widget_key('upload', state)

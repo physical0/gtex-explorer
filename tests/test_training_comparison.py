@@ -321,7 +321,7 @@ def test_shared_data_note_names_notebook_data_and_leaves_out_unknown_sizes():
     from gtex_explorer.training.run_labels import NOTEBOOK_DATA
     a = {**model('a', holdout=20, holdout_scores=scores(0.9)), 'filename': NOTEBOOK_DATA, 'dataset': {}}
     note = shared_data_note([a, {**a, 'run_id': 'b'}], 'holdout')
-    assert note.startswith('Kedua model dilatih pada data eksperimen notebook dengan pembagian')
+    assert note.startswith('Kedua model dilatih pada data eksperimen dengan pembagian')
     assert 'data holdout 20%. Skor' in note
 
 

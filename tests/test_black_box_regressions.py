@@ -34,7 +34,7 @@ def test_new_training_run_stays_selected_and_cancel_targets_that_run(tmp_path, m
     app.selectbox(key='training_run').set_value(older).run()
     assert app.selectbox(key='training_run').value == older
     app.button(key='nav_Pelatihan Model').click().run()
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
     app.button(key='training_start').click().run()
     assert not app.exception
     new_id = next(path.name for path in (tmp_path / 'runs').iterdir() if path.name not in {older, previous})

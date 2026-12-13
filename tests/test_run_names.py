@@ -115,10 +115,10 @@ def test_review_step_passes_the_name_to_the_new_run(tmp_path, monkeypatch):
     app = AppTest.from_file(str(APP), default_timeout=60).run()
     app = enter_application(app)
     app.button(key='nav_Pelatihan Model').click().run()
-    app.radio(key='training_source').set_value('Data eksperimen notebook').run()
-    app.text_input(key='training_run_name').set_value('  Uji notebook  ').run()
+    app.radio(key='training_source').set_value('Data eksperimen').run()
+    app.text_input(key='training_run_name').set_value('  Uji eksperimen  ').run()
     app.button(key='training_start').click().run()
     assert not app.exception
     runs = list((tmp_path / 'runs').iterdir())
-    assert len(runs) == 1 and run_name(runs[0]) == 'Uji notebook'
+    assert len(runs) == 1 and run_name(runs[0]) == 'Uji eksperimen'
     assert app.selectbox(key='training_run').value == runs[0].name
