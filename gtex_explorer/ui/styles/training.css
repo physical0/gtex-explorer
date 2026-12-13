@@ -6,6 +6,59 @@
 .st-key-training_setup h3 {font-size:1.3rem !important;}
 .st-key-training_setup hr {margin:1rem 0 !important;}
 .st-key-training_setup [data-testid="stVerticalBlock"] {gap:.7rem;}
+
+/* Pra-pemrosesan: two grouped cards with baseline-aligned controls and tactile toggle tiles. */
+.st-key-training_prep_candidates,
+.st-key-training_prep_transforms {
+    padding: .85rem 1rem .95rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: #ffffff;
+}
+.st-key-training_prep_candidates [data-testid="stVerticalBlock"],
+.st-key-training_prep_transforms [data-testid="stVerticalBlock"] {
+    gap: .55rem;
+}
+.st-key-training_setup p.prep-group-title {
+    margin: 0 0 .45rem !important;
+    padding-left: .55rem;
+    border-left: 3px solid var(--teal);
+    color: var(--ink);
+    font-size: .84rem;
+    font-weight: 650;
+    line-height: 1.3;
+}
+.st-key-training_prep_filter_toggle,
+.st-key-training_prep_log2_toggle,
+.st-key-training_prep_scale_toggle {
+    min-height: 2.5rem;
+    padding: .42rem .75rem;
+    border: 1px solid #cfd7df;
+    border-radius: .45rem;
+    background: #f8fbfb;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+.st-key-training_prep_filter_toggle:hover,
+.st-key-training_prep_log2_toggle:hover,
+.st-key-training_prep_scale_toggle:hover {
+    border-color: var(--teal);
+    background: #eef7f7;
+}
+.st-key-training_prep_filter_toggle [data-testid="stCheckbox"],
+.st-key-training_prep_log2_toggle [data-testid="stCheckbox"],
+.st-key-training_prep_scale_toggle [data-testid="stCheckbox"] {
+    margin: 0;
+}
+.st-key-training_prep_filter_toggle [data-testid="stCheckbox"] label,
+.st-key-training_prep_log2_toggle [data-testid="stCheckbox"] label,
+.st-key-training_prep_scale_toggle [data-testid="stCheckbox"] label {
+    min-height: 1.55rem;
+    align-items: center;
+}
+
 @media(max-width:800px) {.st-key-training_review {border-left:0; padding-left:0;}}
 
 /* Cara kerja pelatihan: how to use the page, the stages of a run, and what each setting does.

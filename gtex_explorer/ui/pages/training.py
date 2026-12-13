@@ -422,45 +422,59 @@ def _preprocessing_step(samples: TrainingSamples, available: int, usable: int | 
     st.session_state.setdefault("training_standardize", True)
     st.session_state.setdefault("training_missing", "median")
     st.session_state.setdefault("training_technical_filter", True)
-    missing_column, filter_column = st.columns(2)
-    with missing_column:
-        missing = st.selectbox(
-            "Nilai kosong",
-            list(MISSING_LABELS),
-            format_func=MISSING_LABELS.get,
-            key="training_missing",
-            help=(
-                "Cara menangani nilai kosong pada data training. Isi dengan median mempertahankan gen dan mengisi "
-                "nilainya dengan median gen tersebut; buang gen tidak memakai nilai isian. Nilai kosong pada data "
-                "evaluasi dan prediksi tetap diisi median data training."
-            ),
+
+    with st.container(key="training_prep_candidates"):
+        st.markdown('<p class="prep-group-title">1. Penyaringan &amp; gen kandidat</p>', unsafe_allow_html=True)
+        missing_column, filter_column, genes_column = st.columns(
+            [1.25, 0.9, 1.0], gap="medium", vertical_alignment="bottom"
         )
-    with filter_column:
-        technical_filter = st.checkbox(
-            "Filter teknis",
-            key="training_technical_filter",
-            help=(
-                f"Bila aktif, gen dipertahankan hanya jika memenuhi {TECHNICAL_FILTER_RULE}. Bila nonaktif, hanya gen "
-                "yang tidak bervariasi yang dibuang. Pengaturan bawaan sama dengan eksperimen skripsi."
-            ),
-        )
-    genes_column, transform_column = st.columns(2)
-    with genes_column:
-        count = _candidate_genes_input(samples, available, usable)
-    with transform_column:
-        log2 = st.checkbox(
-            "Transformasi log2(TPM+1)",
-            key="training_log2",
-            help="Setiap nilai TPM diubah menjadi log2(TPM+1) sebelum seleksi fitur dan XGBoost.",
-        )
-        standardize = st.checkbox(
-            "Standardisasi (z-score)",
-            key="training_standardize",
-            help=(
-                "Setiap gen dipusatkan ke rerata 0 dengan simpangan baku 1. Rerata dan simpangan baku dihitung "
-                "dari data training saja, termasuk pada setiap fold, lalu dipakai ulang untuk validasi dan prediksi."
-            ),
-        )
+        with missing_column:
+            missing = st.selectbox(
+                "Nilai kosong",
+                list(MISSING_LABELS),
+                format_func=MISSING_LABELS.get,
+                key="training_missing",
+                help=(
+                    "Cara menangani nilai kosong pada data training. Isi dengan median mempertahankan gen dan mengisi "
+                    "nilainya dengan median gen tersebut; buang gen tidak memakai nilai isian. Nilai kosong pada data "
+                    "evaluasi dan prediksi tetap diisi median data training."
+                ),
+            )
+        with filter_column:
+            with st.container(key="training_prep_filter_toggle"):
+                technical_filter = st.checkbox(
+                    "Filter teknis",
+                    key="training_technical_filter",
+                    help=(
+                        f"Bila aktif, gen dipertahankan hanya jika memenuhi {TECHNICAL_FILTER_RULE}. Bila nonaktif, hanya gen "
+                        "yang tidak bervariasi yang dibuang. Pengaturan bawaan sama dengan eksperimen skripsi."
+                    ),
+                )
+        with genes_column:
+            count = _candidate_genes_input(samples, available)
+        _candidate_genes_caption(samples, usable)
+
+    with st.container(key="training_prep_transforms"):
+        st.markdown('<p class="prep-group-title">2. Transformasi nilai</p>', unsafe_allow_html=True)
+        log2_column, scale_column = st.columns(2, gap="medium")
+        with log2_column:
+            with st.container(key="training_prep_log2_toggle"):
+                log2 = st.checkbox(
+                    "Transformasi log2(TPM+1)",
+                    key="training_log2",
+                    help="Setiap nilai TPM diubah menjadi log2(TPM+1) sebelum seleksi fitur dan XGBoost.",
+                )
+        with scale_column:
+            with st.container(key="training_prep_scale_toggle"):
+                standardize = st.checkbox(
+                    "Standardisasi (z-score)",
+                    key="training_standardize",
+                    help=(
+                        "Setiap gen dipusatkan ke rerata 0 dengan simpangan baku 1. Rerata dan simpangan baku dihitung "
+                        "dari data training saja, termasuk pada setiap fold, lalu dipakai ulang untuk validasi dan prediksi."
+                    ),
+                )
+
     after = "filter teknis" if technical_filter else "pembuangan gen yang tidak bervariasi"
     st.caption(
         f"Gen kandidat diperingkat menurut varians log2(TPM+1) setelah langkah nilai kosong dan {after}, "
@@ -528,15 +542,15 @@ def _method_and_genes_step(count: int) -> dict:
     return values
 
 
-def _candidate_genes_input(samples: TrainingSamples, available: int, usable: int | None) -> int | None:
+def _candidate_genes_input(samples: TrainingSamples, available: int) -> int | None:
     """Ask how many candidate genes to rank."""
-    data, dataset = samples.data, samples.dataset
+    data = samples.data
     st.session_state.setdefault("training_candidates", available)
     if data is not None:
         st.session_state.training_candidates = int(data.manifest["candidate_count"])
     elif st.session_state.training_candidates is not None and st.session_state.training_candidates > available:
         st.session_state.training_candidates = available
-    count = st.number_input(
+    return st.number_input(
         "Gen kandidat",
         min_value=1,
         max_value=available,
@@ -548,7 +562,12 @@ def _candidate_genes_input(samples: TrainingSamples, available: int, usable: int
             "filter teknis. Dipelajari dari data training setiap fold."
         ),
     )
-    if usable is not None and usable < min(5000, dataset["genes"]):
+
+
+def _candidate_genes_caption(samples: TrainingSamples, usable: int | None) -> None:
+    """Explain when fewer genes than the matrix total pass the filter."""
+    dataset = samples.dataset
+    if dataset is not None and usable is not None and usable < min(5000, dataset["genes"]):
         reason = (
             f"tidak lolos filter teknis ({TECHNICAL_FILTER_RULE})"
             if st.session_state.get("training_technical_filter", True)
@@ -557,7 +576,6 @@ def _candidate_genes_input(samples: TrainingSamples, available: int, usable: int
         if st.session_state.get("training_missing") == "drop":
             reason += " atau memiliki nilai kosong"
         st.caption(f"Maksimum {usable} dari {dataset['genes']} gen. Gen lain {reason} pada pembagian data ini.")
-    return count
 
 
 def _selector_options(values: dict, method_column) -> None:

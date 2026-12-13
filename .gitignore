@@ -89,5 +89,6 @@ Desktop.ini
 /docs/
 /designs/
 /.superpowers/
+/sample_files/
 .vercel
 .env*
