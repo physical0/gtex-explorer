@@ -147,7 +147,10 @@ def _run_details(data_root: Path, state_root: Path, polling: bool = False):
                     disabled=cancelling or finalizing,
                     width="stretch",
                     icon=":material/stop:",
-                    help="Akhiri worker. Fold yang selesai tetap tersimpan, fit yang terputus dibuang.",
+                    help=(
+                        "Akhiri proses pelatihan. Checkpoint tahap atau fold yang sudah selesai tetap tersimpan untuk "
+                        "dilanjutkan nanti, sedangkan pelatihan yang sedang berjalan dibuang."
+                    ),
                 ):
                     try:
                         request_cancel(run_id, state_root)

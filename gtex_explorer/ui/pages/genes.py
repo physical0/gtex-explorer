@@ -143,11 +143,26 @@ def render_gene_page(tables: dict) -> None:
         heading.subheader("Gen kandidat" if baseline else "Gen terpilih")
         download_slot = download.container()
         filters = st.columns([2, 1, 1] if is_l1 else [3, 1])
+        if baseline:
+            search_help = (
+                "Pencarian mengikuti jumlah gen yang ditampilkan di halaman ini. "
+                "Naikkan jumlah gen ditampilkan untuk mencari lebih jauh dalam panel."
+            )
+        elif is_l1:
+            search_help = (
+                "Pencarian mengikuti rentang peringkat dan filter kelas dominan di halaman ini. "
+                "Naikkan peringkat maksimum untuk mencari lebih jauh dalam panel."
+            )
+        else:
+            search_help = (
+                "Pencarian mengikuti rentang peringkat di halaman ini. "
+                "Naikkan peringkat maksimum untuk mencari lebih jauh dalam panel."
+            )
         query = filters[0].text_input(
             "Cari ID gen atau kelas dominan" if is_l1 else "Cari ID gen",
             placeholder="Contoh: ENSG00000170549",
             key="gene_panel_search",
-            help="Pencarian mengikuti rentang peringkat dan filter kelas di halaman ini. Naikkan peringkat maksimum untuk mencari lebih jauh dalam panel.",
+            help=search_help,
         )
         max_rank = filters[1].number_input(
             "Jumlah gen ditampilkan" if baseline else "Peringkat maksimum",

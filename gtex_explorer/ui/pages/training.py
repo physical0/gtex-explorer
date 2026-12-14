@@ -92,7 +92,13 @@ def cached_data(root):
 def _range_help(low, high):
     """Build the help text that states the allowed range."""
 
-    number = lambda value: format_count(value) if isinstance(value, int) else decimal(value)
+    def number(value):
+        if isinstance(value, int) or (isinstance(value, float) and value.is_integer()):
+            return format_count(int(value))
+        if abs(value) < 1e-4:
+            return f"{value:.6f}".rstrip("0").rstrip(".").replace(".", ",")
+        return decimal(value)
+
     return f"Rentang {number(low)}–{number(high)}."
 
 
@@ -409,7 +415,10 @@ def _development_holdout_step() -> tuple:
         step=5,
         format="%d%%",
         key="training_holdout",
-        help="Dipisahkan lebih dulu untuk menguji model. Sisanya menjadi data development untuk melatih model.",
+        help=(
+            "Porsi sampel (berbasis donor) yang dipisahkan lebih dulu untuk menguji model; sisanya menjadi data "
+            "development untuk melatih model. Pilih 0% untuk melatih seluruh sampel tanpa holdout."
+        ),
     )
     evaluation_note = st.container()
     st.divider()
@@ -437,9 +446,10 @@ def _preprocessing_step(samples: TrainingSamples, available: int, usable: int | 
                 format_func=MISSING_LABELS.get,
                 key="training_missing",
                 help=(
-                    "Cara menangani nilai kosong pada data training. Isi dengan median mempertahankan gen dan mengisi "
-                    "nilainya dengan median gen tersebut; buang gen tidak memakai nilai isian. Nilai kosong pada data "
-                    "evaluasi dan prediksi tetap diisi median data training."
+                    "Cara menangani nilai kosong pada data training. Isi dengan median mengisi nilai kosong dengan "
+                    "median gen tersebut (gen yang seluruh nilainya kosong tetap dibuang); buang gen mengeluarkan "
+                    "setiap gen yang memiliki nilai kosong. Nilai kosong pada data evaluasi dan prediksi tetap diisi "
+                    "median data training."
                 ),
             )
         with filter_column:
@@ -464,7 +474,10 @@ def _preprocessing_step(samples: TrainingSamples, available: int, usable: int | 
                 log2 = st.checkbox(
                     "Transformasi log2(TPM+1)",
                     key="training_log2",
-                    help="Setiap nilai TPM diubah menjadi log2(TPM+1) sebelum seleksi fitur dan XGBoost.",
+                    help=(
+                        "Nilai gen kandidat diubah menjadi log2(TPM+1) sebelum standardisasi (bila aktif), seleksi "
+                        "fitur, XGBoost, dan prediksi. Pemeringkatan gen kandidat tetap memakai varians log2(TPM+1)."
+                    ),
                 )
         with scale_column:
             with st.container(key="training_prep_scale_toggle"):
@@ -473,7 +486,8 @@ def _preprocessing_step(samples: TrainingSamples, available: int, usable: int | 
                     key="training_standardize",
                     help=(
                         "Setiap gen dipusatkan ke rerata 0 dengan simpangan baku 1. Rerata dan simpangan baku dihitung "
-                        "dari data training saja, termasuk pada setiap fold, lalu dipakai ulang untuk validasi dan prediksi."
+                        "dari data training saja (termasuk tiap fold bila cross-validation aktif), lalu dipakai ulang "
+                        "untuk validasi, holdout, dan prediksi."
                     ),
                 )
 
@@ -561,7 +575,7 @@ def _candidate_genes_input(samples: TrainingSamples, available: int) -> int | No
         disabled=data is not None,
         help=(
             "Jumlah gen dengan varians log2(TPM+1) tertinggi yang dipertahankan setelah langkah nilai kosong dan "
-            "filter teknis. Dipelajari dari data training setiap fold."
+            "penyaringan gen (filter teknis bila aktif, atau pembuangan gen yang tidak bervariasi)."
         ),
     )
 
@@ -632,7 +646,10 @@ def _cross_validation_step(values: dict, holdout: int, evaluation_note):
         10,
         key="training_folds",
         disabled=not values["evaluate_cv"],
-        help="Setiap fold memakai 1 bagian untuk validasi dan sisanya untuk pelatihan.",
+        help=(
+            "Data development dibagi menjadi beberapa bagian tanpa memisahkan donor yang sama; setiap fold memakai "
+            "1 bagian untuk validasi dan sisanya untuk pelatihan."
+        ),
     )
     fold_note = st.container()
     if not values["evaluate_cv"]:

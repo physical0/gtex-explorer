@@ -164,7 +164,7 @@ def _new_workspace(root):
             "Sertakan model bawaan",
             value=True,
             key="workspace_include_originals",
-            help="Menyediakan model asli dan baseline. Dataset serta model Anda tetap terpisah.",
+            help="Menyediakan model eksperimen terpilih dan baseline. Dataset serta model pelatihan Anda tetap terpisah.",
         )
         submitted = st.form_submit_button("Buat workspace", key="workspace_create", type="primary")
     if submitted:
